@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asaas PIX Integration - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .error {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+            color: #e74c3c;
+        }
+
+        .success {
+            border-left-color: #27ae60;
+            background: #f0fff4;
+            color: #27ae60;
+        }
+        
+        .success.finished {
+            font-weight: bolder;
+            border-left-color: #4972977e;
+            background: #f0fff4;
+            color: #2756ae;
+        }
+
+
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-code img {
+            max-width: 300px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+        }
+
+        .pix-code {
+            background: #f1f1f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 15px 0;
+        }
+
+        .copy-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e1e5e9;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+    
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Asaas PIX</h1>
+            <p>Demonstração de Integração PIX com Asaas API</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" id="tab-create">Criar PIX</button>
+                <button class="tab" id="tab-check">Consultar</button>
+                <button class="tab" id="tab-customer">Cliente</button>
+            </div>
+
+            <!-- Tab: Criar PIX -->
+            <div id="create" class="tab-content active">
+                <form id="pixForm">
+                    <div class="form-group">
+                        <label for="customerId">ID do Cliente:</label>
+                        <input type="text" id="customerId" placeholder="ex: cus_000000000000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="value">Valor (R$):</label>
+                        <input type="number" id="value" step="0.01" min="0.01" required placeholder="100.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Descrição:</label>
+                        <textarea id="description" rows="3" placeholder="Descrição do pagamento"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dueDate">Data de Vencimento:</label>
+                        <input type="date" id="dueDate">
+                    </div>
+
+                    <button type="submit" class="btn">💰 Criar Cobrança PIX</button>
+                </form>
+            </div>
+
+            <!-- Tab: Consultar -->
+            <div id="check" class="tab-content">
+                <form id="checkForm">
+                    <div class="form-group">
+                        <label for="paymentId">ID do Pagamento:</label>
+                        <input type="text" id="paymentId" required placeholder="ex: pay_000000000000">
+                    </div>
+
+                    <button type="submit" class="btn">🔍 Consultar Status</button>
+                    <button type="button" class="btn" id="pollPixStatusBtn" style="margin-top:10px;">⏳ Monitorar Automatico Status - Pulling (5 min)</button>
+                </form>
+                    
+            </div>
+
+            <!-- Tab: Cliente -->
+            <div id="customer" class="tab-content">
+                <form id="customerForm">
+                    <div class="form-group">
+                        <label for="customerName">Nome:</label>
+                        <input type="text" id="customerName" required placeholder="João Silva">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerEmail">Email:</label>
+                        <input type="email" id="customerEmail" required placeholder="joao@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerPhone">Telefone:</label>
+                        <input type="text" id="customerPhone" placeholder="11999999999">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerCpf">CPF/CNPJ:</label>
+                        <input type="text" id="customerCpf" required placeholder="000.000.000-00">
+                    </div>
+
+                    <button type="submit" class="btn">👤 Criar Cliente</button>
+                    <button type="button" class="btn" id="listCustomersBtn" style="margin-top:10px;">📋 Listar Clientes</button>
+                </form>
+            </div>
+
+            <div id="result"></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
